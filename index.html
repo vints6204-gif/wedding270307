@@ -754,6 +754,30 @@ html.returning #stage{visibility:hidden}
   transition:opacity .7s ease,transform .7s ease}
 .s1 .ribbon-band{opacity:0;transform:translateX(-50%) translateY(26px)}
 .seal.ribbon-bow{width:52%;top:47%}
+
+/* ribbon untie + curtain reveal */
+.curtain{position:absolute;top:0;bottom:0;width:50.5%;z-index:-1;background-color:var(--paper);
+  background-image:var(--noise),radial-gradient(120% 60% at 50% 0%,rgba(252,248,246,.7),transparent 60%);
+  transition:transform 1.15s cubic-bezier(.65,0,.25,1)}
+.curtain-l{left:0;border-right:1px solid rgba(216,164,138,.35)}
+.curtain-r{right:0;border-left:1px solid rgba(216,164,138,.35)}
+#stage.opening{background:transparent}
+#stage.curtain-open .curtain-l{transform:translateX(-102%)}
+#stage.curtain-open .curtain-r{transform:translateX(102%)}
+#stage.curtain-open .env-in,#stage.curtain-open .intro{opacity:0!important;transition:opacity .45s ease}
+.bow-loop,.bow-tail,.bow-knot{transform-box:fill-box;transform-origin:center}
+.s1 .loop-l{animation:untieL .95s cubic-bezier(.4,0,.6,1) forwards}
+.s1 .loop-r{animation:untieR .95s cubic-bezier(.4,0,.6,1) forwards}
+.s1 .tail-l{animation:tailL .95s cubic-bezier(.4,0,.6,1) forwards}
+.s1 .tail-r{animation:tailR .95s cubic-bezier(.4,0,.6,1) forwards}
+.s1 .bow-knot{animation:knotOut .8s ease forwards}
+.s1 .seal.ribbon-bow{animation:none;opacity:1}
+@keyframes untieL{0%{transform:rotate(0) scale(1);opacity:1}55%{transform:translate(-16px,-8px) rotate(-26deg) scale(1.06);opacity:1}100%{transform:translate(-44px,26px) rotate(-58deg) scale(.7);opacity:0}}
+@keyframes untieR{0%{transform:rotate(0) scale(1);opacity:1}55%{transform:translate(16px,-8px) rotate(26deg) scale(1.06);opacity:1}100%{transform:translate(44px,26px) rotate(58deg) scale(.7);opacity:0}}
+@keyframes tailL{0%{transform:rotate(0);opacity:.85}100%{transform:translate(-30px,52px) rotate(-34deg);opacity:0}}
+@keyframes tailR{0%{transform:rotate(0);opacity:.85}100%{transform:translate(30px,52px) rotate(34deg);opacity:0}}
+@keyframes knotOut{0%{transform:scale(1);opacity:1}60%{transform:scale(1.25);opacity:1}100%{transform:translateY(30px) scale(.6);opacity:0}}
+.s1 .ribbon-band{transition:opacity .9s ease .35s,transform .9s ease .35s}
 </style>
 <noscript><style>html.locked,html.locked body{height:auto;overflow:auto}#stage,#petals,.bgm{display:none!important}main{visibility:visible}.rv{opacity:1;transform:none;filter:none}.draw path:not(.f){stroke-dashoffset:0}.draw .f{opacity:1}</style></noscript>
 </head>
@@ -853,6 +877,8 @@ html.returning #stage{visibility:hidden}
 
 <!-- ═════════ ENVELOPE ═════════ -->
 <div id="stage" class="paper" aria-label="청첩장 봉투">
+  <div class="curtain curtain-l" aria-hidden="true"></div>
+  <div class="curtain curtain-r" aria-hidden="true"></div>
   <div class="intro intro-top">
     <p class="caps">The Wedding Invitation</p>
     <p class="intro-names">표상훈<span>·</span>원미영</p>
@@ -940,11 +966,11 @@ html.returning #stage{visibility:hidden}
               <stop offset="1" stop-color="#F3A17C" stop-opacity=".95"></stop>
             </linearGradient>
           </defs>
-          <path d="M92 62 L58 158 L82 146 L96 162 L104 70 Z" fill="url(#peachRibbon)" opacity=".85"></path>
-          <path d="M108 62 L142 158 L118 146 L104 162 L96 70 Z" fill="url(#peachRibbon)" opacity=".85"></path>
-          <ellipse cx="58" cy="48" rx="46" ry="27" transform="rotate(-22 58 48)" fill="none" stroke="url(#peachRibbon)" stroke-width="17"></ellipse>
-          <ellipse cx="142" cy="48" rx="46" ry="27" transform="rotate(22 142 48)" fill="none" stroke="url(#peachRibbon)" stroke-width="17"></ellipse>
-          <circle cx="100" cy="58" r="15" fill="#F2A37E"></circle>
+          <path class="bow-tail tail-l" d="M92 62 L58 158 L82 146 L96 162 L104 70 Z" fill="url(#peachRibbon)" opacity=".85"></path>
+          <path class="bow-tail tail-r" d="M108 62 L142 158 L118 146 L104 162 L96 70 Z" fill="url(#peachRibbon)" opacity=".85"></path>
+          <ellipse class="bow-loop loop-l" cx="58" cy="48" rx="46" ry="27" transform="rotate(-22 58 48)" fill="none" stroke="url(#peachRibbon)" stroke-width="17"></ellipse>
+          <ellipse class="bow-loop loop-r" cx="142" cy="48" rx="46" ry="27" transform="rotate(22 142 48)" fill="none" stroke="url(#peachRibbon)" stroke-width="17"></ellipse>
+          <circle class="bow-knot" cx="100" cy="58" r="15" fill="#F2A37E"></circle>
           <circle cx="95" cy="53" r="5" fill="#FBD9C4" opacity=".8"></circle>
         </svg>
       </div>
@@ -2185,16 +2211,16 @@ html.returning #stage{visibility:hidden}
   function drawOpeningFrame(elapsed){
     if(!geometry)return;
     const {H,e}=geometry;
-    const push=smooth((elapsed-675)/1375);
-    const dissolve=smooth((elapsed-1230)/850);
+    const push=smooth((elapsed-1200)/900);
+    const dissolve=smooth((elapsed-2750)/600);
     const cameraScale=1+1.6*push;
     const focusY=e.y+e.h*.23;
     const cameraY=(H*.46-focusY)*push;
     envelope.style.transform='translate3d(0,'+cameraY.toFixed(3)+'px,0) scale('+cameraScale.toFixed(6)+')';
     stage.style.opacity=(1-dissolve).toFixed(4);
-    cover.style.setProperty('--cinema-head',smooth((elapsed-1850)/470).toFixed(3));
-    cover.style.setProperty('--cinema-name',smooth((elapsed-2000)/620).toFixed(3));
-    cover.style.setProperty('--cinema-foot',smooth((elapsed-2260)/570).toFixed(3));
+    cover.style.setProperty('--cinema-head',smooth((elapsed-2150)/470).toFixed(3));
+    cover.style.setProperty('--cinema-name',smooth((elapsed-2300)/620).toFixed(3));
+    cover.style.setProperty('--cinema-foot',smooth((elapsed-2560)/570).toFixed(3));
     cover.style.setProperty('--cinema-lift',(8*(1-smooth((elapsed-2000)/650))).toFixed(2)+'px');
   }
   const PETAL_DURATION=3000;
@@ -2270,18 +2296,19 @@ html.returning #stage{visibility:hidden}
     if(reducedMotion.matches){finishOpening();return;}
     await nextFrame();prepareCover();
     const start=performance.now();
-    let flapStarted=false,flapSettled=false;
+    let flapStarted=false,flapSettled=false,curtainOpened=false;
     await new Promise(resolve=>{
       function animate(now){
         const t=Math.max(0,now-start);
-        if(!flapStarted&&t>=260){
+        if(!flapStarted&&t>=880){
           flapStarted=true;stage.classList.add('s2');petals(t);
         }
-        if(!flapSettled&&t>=1220){
+        if(!flapSettled&&t>=1850){
           flapSettled=true;$('#flap').style.zIndex='1';
         }
-        drawOpeningFrame(Math.min(t,3000));
-        if(t<3000)requestAnimationFrame(animate);
+        if(!curtainOpened&&t>=1750){curtainOpened=true;stage.classList.add('curtain-open');}
+        drawOpeningFrame(Math.min(t,3400));
+        if(t<3400)requestAnimationFrame(animate);
         else resolve();
       }
       requestAnimationFrame(animate);
