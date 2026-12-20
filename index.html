@@ -1866,7 +1866,7 @@ html.returning #stage{visibility:hidden}
     if(!KAKAO_JAVASCRIPT_KEY||KAKAO_JAVASCRIPT_KEY.indexOf('YOUR_')===0){fallbackShare();return;}
     // SDK는 async로 불러오므로, 아직 로딩 중이면 최대 3초 기다립니다.
     for(let i=0;i<30&&(!window.Kakao||!Kakao.Share);i++)await new Promise(r=>setTimeout(r,100));
-    if(!window.Kakao||!Kakao.Share){fallbackShare();return;}
+    if(!window.Kakao||!Kakao.Share){toast('카카오 공유 기능을 불러오지 못했어요.');return;}
     try{
       if(!Kakao.isInitialized())Kakao.init(KAKAO_JAVASCRIPT_KEY);
       Kakao.Share.sendDefault({
@@ -1882,7 +1882,7 @@ html.returning #stage{visibility:hidden}
           link:{mobileWebUrl:INVITATION_URL,webUrl:INVITATION_URL}
         }]
       });
-    }catch(e){fallbackShare();}
+    }catch(e){console.error('Kakao share error',e);toast('카카오 공유 오류: '+(e&&e.message?e.message:e));}
   });
 
   // User-uploaded soundtrack, encoded as compact AAC for the 10 MB file budget.
