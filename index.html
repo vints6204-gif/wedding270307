@@ -1965,7 +1965,8 @@ html.returning #stage{visibility:hidden}
     // 키가 아직 자리표시자이면 기존 복사 방식으로 공유합니다.
     if(!KAKAO_JAVASCRIPT_KEY||KAKAO_JAVASCRIPT_KEY.indexOf('YOUR_')===0){fallbackShare();return;}
     // SDK가 아직 준비되지 않았으면 직접 불러옵니다.
-    if(!window.Kakao||!Kakao.Share){
+    // 주의: Kakao.Share는 Kakao.init()을 호출한 뒤에야 생기므로, 여기서는 Kakao 객체만 확인합니다.
+    if(!window.Kakao){
       try{
         await new Promise((resolve,reject)=>{
           const s=document.createElement('script');
@@ -1975,9 +1976,10 @@ html.returning #stage{visibility:hidden}
         });
       }catch(e){toast('카카오 공유 기능을 불러오지 못했어요.');return;}
     }
-    if(!window.Kakao||!Kakao.Share){toast('카카오 공유 기능을 불러오지 못했어요.');return;}
+    if(!window.Kakao){toast('카카오 공유 기능을 불러오지 못했어요.');return;}
     try{
       if(!Kakao.isInitialized())Kakao.init(KAKAO_JAVASCRIPT_KEY);
+      if(!Kakao.Share){toast('카카오 공유 기능을 불러오지 못했어요.');return;}
       Kakao.Share.sendDefault({
         objectType:'feed',
         content:{
