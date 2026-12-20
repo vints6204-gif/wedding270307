@@ -5,7 +5,7 @@
      like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=7b588f3c-2a5b-4be7-89c5-2b360309ba3c
      Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
 <script>
-(function(){if(new URLSearchParams(location.search).get('edit')==='1'){document.documentElement.classList.add('editing');document.documentElement.classList.remove('locked');}})();
+(function(){if(new URLSearchParams(location.search).get('edit')==='1'){document.documentElement.classList.add('editing');document.documentElement.classList.remove('locked');}try{var r=JSON.parse(sessionStorage.getItem('wedding-return-state')||'null');if(r&&r.opened&&Date.now()-(r.at||0)<86400000)document.documentElement.classList.add('returning');}catch(e){}})();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FCF4ED">
@@ -732,6 +732,7 @@ html{scrollbar-gutter:stable both-edges}
 .film-arrow:focus-visible,#gallery .gallery-tile:focus-visible{outline:1px solid var(--gold-ink);outline-offset:-2px}
 @media(max-width:350px){.greet .wedding-vow{font-size:27px}}
 @media(prefers-reduced-motion:reduce){#gallery .cinema-gallery.film-ready .gallery-tile.is-current,.film-track span{transition:none}}
+html.returning #stage{visibility:hidden}
 </style>
 <noscript><style>html.locked,html.locked body{height:auto;overflow:auto}#stage,#petals,.bgm{display:none!important}main{visibility:visible}.rv{opacity:1;transform:none;filter:none}.draw path:not(.f){stroke-dashoffset:0}.draw .f{opacity:1}</style></noscript>
 </head>
@@ -1217,9 +1218,9 @@ html{scrollbar-gutter:stable both-edges}
       </div>
 
       <div class="map-btns rv">
-        <a class="mbtn" id="mapNaver" href="https://map.naver.com/p/search/%EC%9B%90%EC%A3%BC%EB%B9%8C%EB%9D%BC%EB%93%9C%EC%95%84%EB%AA%A8%EB%A5%B4" target="_blank" rel="noopener"><i style="background:#3BA55C"></i>네이버 지도</a>
-        <a class="mbtn" id="mapKakao" href="https://map.kakao.com/link/map/%EC%9B%90%EC%A3%BC%EB%B9%8C%EB%9D%BC%EB%93%9C%EC%95%84%EB%AA%A8%EB%A5%B4,37.400275,127.9542871" target="_blank" rel="noopener"><i style="background:#E8C21E"></i>카카오맵</a>
-        <a class="mbtn" id="mapTmap" href="tmap://route?rGoName=%EC%9B%90%EC%A3%BC%EB%B9%8C%EB%9D%BC%EB%93%9C%EC%95%84%EB%AA%A8%EB%A5%B4&amp;rGoX=127.9542871&amp;rGoY=37.400275"><i style="background:#4A6FE0"></i>티맵</a>
+        <a class="mbtn" id="mapNaver" href="https://map.naver.com/p/search/%EC%9B%90%EC%A3%BC%EB%B9%8C%EB%9D%BC%EB%93%9C%EC%95%84%EB%AA%A8%EB%A5%B4" target="_blank" rel="noopener noreferrer"><i style="background:#3BA55C"></i>네이버 지도</a>
+        <a class="mbtn" id="mapKakao" href="https://map.kakao.com/link/map/%EC%9B%90%EC%A3%BC%EB%B9%8C%EB%9D%BC%EB%93%9C%EC%95%84%EB%AA%A8%EB%A5%B4,37.400275,127.9542871" target="_blank" rel="noopener noreferrer"><i style="background:#E8C21E"></i>카카오맵</a>
+        <a class="mbtn" id="mapTmap" href="tmap://route?rGoName=%EC%9B%90%EC%A3%BC%EB%B9%8C%EB%9D%BC%EB%93%9C%EC%95%84%EB%AA%A8%EB%A5%B4&amp;rGoX=127.9542871&amp;rGoY=37.400275" rel="noopener"><i style="background:#4A6FE0"></i>티맵</a>
       </div>
 
       <div class="route rv">
@@ -1327,7 +1328,7 @@ html{scrollbar-gutter:stable both-edges}
       </div>
       <div class="grp" id="mealGroup" role="group" aria-labelledby="lMeal">
         <span class="lbl" id="lMeal">식사 여부</span>
-        <div class="seg" data-name="meal"><button type="button" aria-pressed="true">식사 예정</button><button type="button" aria-pressed="false">안 함</button><button type="button" aria-pressed="false">미정</button></div>
+        <div class="seg" data-name="meal"><button type="button" aria-pressed="false">식사 예정</button><button type="button" aria-pressed="false">안 함</button><button type="button" aria-pressed="false">미정</button></div>
       </div>
       <p class="err" id="rsvpErr" role="alert"></p>
       <button class="btn solid wide" id="rsvpSend" type="submit">전달하기</button>
@@ -1486,6 +1487,39 @@ html{scrollbar-gutter:stable both-edges}
   main.inert=true;
   main.setAttribute('aria-hidden','true');
   window.scrollTo(0,0);
+
+  // Return state: if the guest leaves for a map app (or reloads) after opening
+  // the envelope, restore the opened invitation at the same scroll position
+  // instead of starting from the envelope again. sessionStorage keeps this to
+  // the current tab session, so a first visit still sees the envelope.
+  const RETURN_KEY='wedding-return-state';
+  let savedReturn=null;
+  try{savedReturn=JSON.parse(sessionStorage.getItem(RETURN_KEY)||'null');}catch(_){}
+  if(!savedReturn||!savedReturn.opened||Date.now()-(savedReturn.at||0)>=86400000)savedReturn=null;
+  function saveReturnState(){
+    if(!opened)return;
+    // While a sheet is open the body is fixed and scrollY reads 0; keep the
+    // position captured before the sheet locked the page.
+    if(document.body.classList.contains('sheet-lock'))return;
+    try{sessionStorage.setItem(RETURN_KEY,JSON.stringify({
+      opened:true,
+      y:Math.max(0,Math.round(window.scrollY||0)),
+      musicIntent:musicIntent,
+      at:Date.now()
+    }));}catch(_){}
+  }
+  let returnSaveQueued=false;
+  window.addEventListener('scroll',()=>{
+    if(returnSaveQueued)return;returnSaveQueued=true;
+    requestAnimationFrame(()=>{returnSaveQueued=false;saveReturnState();});
+  },{passive:true});
+  window.addEventListener('pagehide',saveReturnState);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveReturnState();});
+  // Save right before leaving for a map or any other external link/app.
+  document.addEventListener('click',e=>{
+    const link=e.target.closest&&e.target.closest('a[href]');
+    if(link&&/^(https?:|tmap:)/i.test(link.getAttribute('href')||''))saveReturnState();
+  },true);
 
   // Calendar: Sunday-first March 2027, highlight the 7th, live time and Korean calendar D-day.
   (function(){
@@ -1689,8 +1723,8 @@ html{scrollbar-gutter:stable both-edges}
 
   // RSVP's sample-style number stepper and meal options, with the previous attendance option.
   let count=1,rsvpMessage='';
-  function choice(name){return $('[data-name="'+name+'"] [aria-pressed="true"]').textContent.trim();}
-  function chooseFirst(){ $$('.seg').forEach(group=>Array.from(group.querySelectorAll('button')).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===0)))); }
+  function choice(name){const el=$('[data-name="'+name+'"] [aria-pressed="true"]');return el?el.textContent.trim():'';}
+  function chooseFirst(){ $$('.seg').forEach(group=>Array.from(group.querySelectorAll('button')).forEach((btn,i)=>btn.setAttribute('aria-pressed',String(group.dataset.name!=='meal'&&i===0)))); }
   function updateCount(){
     const attending=choice('attendance')==='참석',output=$('#rsvpCount');
     output.textContent=attending?String(count):'0';
@@ -1714,19 +1748,66 @@ html{scrollbar-gutter:stable both-edges}
   $('#rsvpOpen').addEventListener('click',()=>{
     if(modalState)return;
     $('#rsvpForm').reset();$('#rsvpForm').hidden=false;$('#rsvpDone').hidden=true;
+    $$('#rsvpForm input, #rsvpForm button').forEach(el=>el.disabled=false);
+    $('#rsvpSend').textContent='전달하기';
     $('#rsvpErr').textContent='';count=1;chooseFirst();updateCount();
     openSheet(rsvpDialog,$('#rsvpOpen'));
   });
   updateCount();
-  $('#rsvpForm').addEventListener('submit',e=>{
+  // ── RSVP 구글 폼 제출 ──────────────────────────────────────────
+  // ★★★ 아래 자리표시자 6곳을 구글 폼 정보로 바꿔 주세요. ★★★
+  //     자세한 방법은 함께 드린 'RSVP-구글폼-설정안내.txt'를 참고하세요.
+  //     자리표시자 상태에서는 기존 복사·공유 방식이 그대로 동작합니다.
+  const GOOGLE_FORM_ACTION='YOUR_GOOGLE_FORM_RESPONSE_URL'; // 예: https://docs.google.com/forms/d/e/1FAIpQL.../formResponse
+  const GOOGLE_FORM_ENTRY={
+    side:'entry.YOUR_SIDE_ID',           // 구분 (신랑측/신부측)
+    attendance:'entry.YOUR_ATTENDANCE_ID', // 참석 여부 (참석/불참)
+    name:'entry.YOUR_NAME_ID',           // 성함
+    count:'entry.YOUR_COUNT_ID',         // 참석 인원
+    meal:'entry.YOUR_MEAL_ID'            // 식사 여부
+  };
+  const rsvpConfigured=GOOGLE_FORM_ACTION.indexOf('YOUR_')===-1&&Object.values(GOOGLE_FORM_ENTRY).every(v=>/^entry\.\d+$/.test(v));
+  if(rsvpConfigured)$('.sample-warning').textContent='작성 후 전달하기를 누르면 참석 의사가 신랑·신부에게 바로 전달돼요.';
+  function showRsvpDone(summary,delivered){
+    $('#rsvpSummary').textContent=summary;
+    $('#rsvpThanks').innerHTML=delivered
+      ?'참석 의사가 전달되었어요.<br>소중한 마음을 전해 주셔서 감사합니다.'
+      :'소중한 마음을 전해 주셔서 감사합니다.<br>아래 내용을 신랑·신부에게 보내 주세요.';
+    $('#shareRsvp').hidden=delivered;$('#copyRsvp').hidden=delivered;
+    $('#rsvpForm').hidden=true;$('#rsvpDone').hidden=false;
+    rsvpDialog.scrollTop=0;
+    (delivered?$('#rsvpDone [data-close]'):$('#shareRsvp')).focus({preventScroll:true});
+  }
+  $('#rsvpForm').addEventListener('submit',async e=>{
     e.preventDefault();
     const name=$('#rsvpName').value.trim();
-    if(!name){$('#rsvpErr').textContent='성함을 입력해 주세요.';$('#rsvpName').focus();return;}
     const side=choice('side'),attendance=choice('attendance'),attending=attendance==='참석';
+    const err=$('#rsvpErr');
+    if(!side){err.textContent='신랑측·신부측 구분을 선택해 주세요.';return;}
+    if(!attendance){err.textContent='참석 여부를 선택해 주세요.';return;}
+    if(!name){err.textContent='성함을 입력해 주세요.';$('#rsvpName').focus();return;}
+    if(attending&&!choice('meal')){err.textContent='식사 여부를 선택해 주세요.';return;}
+    err.textContent='';
     const summary=['하객 구분: '+side,'성함: '+name,'참석 여부: '+attendance,'참석 인원: '+(attending?count:0)+'명','식사 여부: '+(attending?choice('meal'):'식사 안 함')].join('\n');
     rsvpMessage='[표상훈 · 원미영 결혼식 참석 여부]\n'+summary;
-    $('#rsvpSummary').textContent=summary;$('#rsvpForm').hidden=true;$('#rsvpDone').hidden=false;
-    rsvpDialog.scrollTop=0;$('#shareRsvp').focus({preventScroll:true});
+    if(!rsvpConfigured){showRsvpDone(summary,false);return;}
+    const sendBtn=$('#rsvpSend'),sendLabel=sendBtn.textContent;
+    sendBtn.disabled=true;sendBtn.textContent='전송 중…';
+    try{
+      const body=new URLSearchParams();
+      body.append(GOOGLE_FORM_ENTRY.side,side);
+      body.append(GOOGLE_FORM_ENTRY.attendance,attendance);
+      body.append(GOOGLE_FORM_ENTRY.name,name);
+      body.append(GOOGLE_FORM_ENTRY.count,String(attending?count:0));
+      body.append(GOOGLE_FORM_ENTRY.meal,attending?choice('meal'):'');
+      await fetch(GOOGLE_FORM_ACTION,{method:'POST',mode:'no-cors',body});
+      $$('#rsvpForm input, #rsvpForm button').forEach(el=>el.disabled=true);
+      showRsvpDone(summary,true);
+    }catch(_){
+      sendBtn.disabled=false;sendBtn.textContent=sendLabel;
+      toast('전송에 실패했어요. 아래 내용을 복사해 보내 주세요.');
+      showRsvpDone(summary,false);
+    }
   });
   $('#copyRsvp').addEventListener('click',async()=>toast(await copyText(rsvpMessage)?'참석 내용을 복사했어요. 신랑·신부에게 보내 주세요.':'참석 내용을 직접 복사해 주세요.'));
   $('#shareRsvp').addEventListener('click',async()=>{
@@ -1773,7 +1854,7 @@ html{scrollbar-gutter:stable both-edges}
   // ── 카카오톡 공유 ──────────────────────────────────────────────
   // ★★★ 아래 자리표시자를 카카오 디벨로퍼스에서 복사한 JavaScript 키로 바꿔 주세요. ★★★
   //     (카카오 디벨로퍼스 > 내 애플리케이션 > 앱 선택 > 플랫폼 키 > JavaScript 키)
-  const KAKAO_JAVASCRIPT_KEY='YOUR_KAKAO_JAVASCRIPT_KEY';
+  const KAKAO_JAVASCRIPT_KEY='05abc85ee750dd410cd1df8d0b1c1fd2';
   const INVITATION_URL='https://vints6204-gif.github.io/wedding270307/';
   async function fallbackShare(){
     const url=publicLink();
@@ -1782,7 +1863,7 @@ html{scrollbar-gutter:stable both-edges}
   }
   $('#shareKakao').addEventListener('click',async()=>{
     // 키가 아직 자리표시자이면 기존 복사 방식으로 공유합니다.
-    if(KAKAO_JAVASCRIPT_KEY==='YOUR_KAKAO_JAVASCRIPT_KEY'){fallbackShare();return;}
+    if(KAKAO_JAVASCRIPT_KEY==='05abc85ee750dd410cd1df8d0b1c1fd2'){fallbackShare();return;}
     // SDK는 async로 불러오므로, 아직 로딩 중이면 최대 3초 기다립니다.
     for(let i=0;i<30&&(!window.Kakao||!Kakao.Share);i++)await new Promise(r=>setTimeout(r,100));
     if(!window.Kakao||!Kakao.Share){fallbackShare();return;}
@@ -1844,12 +1925,19 @@ html{scrollbar-gutter:stable both-edges}
   }
   document.addEventListener('click',retryAutoplay);
   document.addEventListener('keydown',retryAutoplay);
+  // After returning from another app the audio may have been paused by the OS;
+  // resync the button with the real playback state. Autoplay rules mean the
+  // music itself only resumes on the guest's next tap (retryAutoplay above).
+  window.addEventListener('pageshow',()=>syncMusic(!audio.paused));
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncMusic(!audio.paused);});
+  syncMusic(false);
   bgm.addEventListener('click',()=>{
     autoMusicPending=false;
     if(audioLoading||!audio.paused){
-      musicIntent=false;++musicRequest;audioLoading=false;audio.pause();syncMusic(false);return;
+      musicIntent=false;++musicRequest;audioLoading=false;audio.pause();syncMusic(false);saveReturnState();return;
     }
     musicIntent=true;playMusic(false);
+    saveReturnState();
   });
 
   // Scroll entrance effects from the sample, with a no-observer fallback.
@@ -1956,8 +2044,9 @@ html{scrollbar-gutter:stable both-edges}
     ['--cinema-head','--cinema-name','--cinema-foot','--cinema-lift'].forEach(v=>cover.style.removeProperty(v));
     cover.classList.add('actual-cover-ready','in');
     main.classList.add('show');main.inert=false;main.removeAttribute('aria-hidden');
-    document.documentElement.classList.remove('locked');
+    document.documentElement.classList.remove('locked','returning');
     bgm.classList.add('show');startReveal();
+    saveReturnState();
   }
   async function openEnvelope(){
     if(opened)return;opened=true;
@@ -1987,6 +2076,23 @@ html{scrollbar-gutter:stable both-edges}
   }
   stage.addEventListener('click',openEnvelope);
   envelope.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openEnvelope();}});
+  // Returning guest (map app, reload, back navigation): skip the envelope and
+  // put them back where they were reading.
+  if(savedReturn){
+    opened=true;
+    if(savedReturn.musicIntent===false){musicIntent=false;autoMusicPending=false;}
+    finishOpening();
+    const restoreY=Math.max(0,savedReturn.y||0);
+    $$('.reveal').forEach(sec=>{if(sec.offsetTop<restoreY)sec.classList.add('in');});
+    let restoreCancelled=false;
+    ['wheel','touchstart','keydown'].forEach(ev=>window.addEventListener(ev,()=>{restoreCancelled=true;},{once:true,passive:true}));
+    const putBack=()=>{if(!restoreCancelled)scrollRestore({x:0,y:restoreY});};
+    putBack();
+    requestAnimationFrame(putBack);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(putBack);
+    window.addEventListener('load',putBack);
+    setTimeout(putBack,600);
+  }
   let readied=false;
   function ready(){
     if(readied)return;readied=true;stage.classList.add('ready');if(opened)return;
