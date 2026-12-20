@@ -1863,7 +1863,7 @@ html.returning #stage{visibility:hidden}
   }
   $('#shareKakao').addEventListener('click',async()=>{
     // 키가 아직 자리표시자이면 기존 복사 방식으로 공유합니다.
-    if(KAKAO_JAVASCRIPT_KEY==='05abc85ee750dd410cd1df8d0b1c1fd2'){fallbackShare();return;}
+    if(!KAKAO_JAVASCRIPT_KEY||KAKAO_JAVASCRIPT_KEY.indexOf('YOUR_')===0){fallbackShare();return;}
     // SDK는 async로 불러오므로, 아직 로딩 중이면 최대 3초 기다립니다.
     for(let i=0;i<30&&(!window.Kakao||!Kakao.Share);i++)await new Promise(r=>setTimeout(r,100));
     if(!window.Kakao||!Kakao.Share){fallbackShare();return;}
