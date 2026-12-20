@@ -826,6 +826,27 @@ html.returning #stage{visibility:hidden}
 #stage.opening .pull-r{animation:pullR 1.7s cubic-bezier(.4,0,.35,1) forwards}
 @keyframes pullL{0%{transform:translateX(0) scale(1);opacity:1}45%{transform:translateX(-26px) rotate(-3deg) scale(.97,.99);opacity:1}100%{transform:translateX(-120px) translateY(26px) rotate(-10deg) scale(.82,.9);opacity:0}}
 @keyframes pullR{0%{transform:translateX(0) scale(1);opacity:1}45%{transform:translateX(26px) rotate(3deg) scale(.97,.99);opacity:1}100%{transform:translateX(120px) translateY(26px) rotate(10deg) scale(.82,.9);opacity:0}}
+
+/* proposal untie: tails pull, loops shrink, knot releases */
+.pull-l,.pull-r{display:none}
+.untie{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.untie img{width:100%;height:100%;object-fit:cover}
+.untie-tail-l{-webkit-mask-image:radial-gradient(30% 34% at 30% 66%,#000 60%,transparent 80%);mask-image:radial-gradient(30% 34% at 30% 66%,#000 60%,transparent 80%)}
+.untie-tail-r{-webkit-mask-image:radial-gradient(30% 34% at 70% 66%,#000 60%,transparent 80%);mask-image:radial-gradient(30% 34% at 70% 66%,#000 60%,transparent 80%)}
+.untie-loop-l{-webkit-mask-image:radial-gradient(32% 22% at 31% 42%,#000 60%,transparent 80%);mask-image:radial-gradient(32% 22% at 31% 42%,#000 60%,transparent 80%)}
+.untie-loop-r{-webkit-mask-image:radial-gradient(32% 22% at 69% 42%,#000 60%,transparent 80%);mask-image:radial-gradient(32% 22% at 69% 42%,#000 60%,transparent 80%)}
+.untie-knot{-webkit-mask-image:radial-gradient(14% 10% at 50% 46%,#000 60%,transparent 82%);mask-image:radial-gradient(14% 10% at 50% 46%,#000 60%,transparent 82%)}
+#stage.opening .untie-tail-l{animation:tailPullL 1.9s cubic-bezier(.4,0,.35,1) forwards}
+#stage.opening .untie-tail-r{animation:tailPullR 1.9s cubic-bezier(.4,0,.35,1) forwards}
+#stage.opening .untie-loop-l{animation:loopShrinkL 1.9s cubic-bezier(.4,0,.35,1) forwards}
+#stage.opening .untie-loop-r{animation:loopShrinkR 1.9s cubic-bezier(.4,0,.35,1) forwards}
+#stage.opening .untie-knot{animation:knotRelease 1.9s cubic-bezier(.4,0,.35,1) forwards}
+@keyframes tailPullL{0%{transform:translate(0,0);opacity:1}38%{transform:translate(-18px,22px) rotate(-2deg);opacity:1}100%{transform:translate(-92px,86px) rotate(-9deg);opacity:0}}
+@keyframes tailPullR{0%{transform:translate(0,0);opacity:1}38%{transform:translate(18px,22px) rotate(2deg);opacity:1}100%{transform:translate(92px,86px) rotate(9deg);opacity:0}}
+@keyframes loopShrinkL{0%{transform:translate(0,0) scale(1);opacity:1}42%{transform:translate(14px,4px) scale(.88,.94);opacity:1}100%{transform:translate(-58px,54px) scale(.55,.7) rotate(-8deg);opacity:0}}
+@keyframes loopShrinkR{0%{transform:translate(0,0) scale(1);opacity:1}42%{transform:translate(-14px,4px) scale(.88,.94);opacity:1}100%{transform:translate(58px,54px) scale(.55,.7) rotate(8deg);opacity:0}}
+@keyframes knotRelease{0%,48%{transform:scale(1);opacity:1}72%{transform:scale(1.14,.88);opacity:1}100%{transform:translateY(44px) scale(.6);opacity:0}}
+.open-half{transition:transform 2.2s cubic-bezier(.65,0,.18,1) 1.55s}
 </style>
 <noscript><style>html.locked,html.locked body{height:auto;overflow:auto}#stage,#petals,.bgm{display:none!important}main{visibility:visible}.rv{opacity:1;transform:none;filter:none}.draw path:not(.f){stroke-dashoffset:0}.draw .f{opacity:1}</style></noscript>
 </head>
@@ -930,6 +951,7 @@ html.returning #stage{visibility:hidden}
   
   <div class="open-bow" aria-hidden="true"><img src="opening.jpg" alt=""></div>
   <div class="pull-l" aria-hidden="true"><img src="opening.jpg" alt=""></div><div class="pull-r" aria-hidden="true"><img src="opening.jpg" alt=""></div>
+  <div class="untie untie-tail-l" aria-hidden="true"><img src="opening.jpg" alt=""></div><div class="untie untie-tail-r" aria-hidden="true"><img src="opening.jpg" alt=""></div><div class="untie untie-loop-l" aria-hidden="true"><img src="opening.jpg" alt=""></div><div class="untie untie-loop-r" aria-hidden="true"><img src="opening.jpg" alt=""></div><div class="untie untie-knot" aria-hidden="true"><img src="opening.jpg" alt=""></div>
   <p class="open-guide">터치해 주세요</p>
 </div>
 
@@ -2257,7 +2279,7 @@ html.returning #stage{visibility:hidden}
         if(!flapSettled&&t>=99999){
           flapSettled=true;
         }
-        if(!curtainOpened&&t>=1600){curtainOpened=true;stage.classList.add('curtain-open');}
+        if(!curtainOpened&&t>=1750){curtainOpened=true;stage.classList.add('curtain-open');}
         drawOpeningFrame(Math.min(t,4200));
         if(t<4200)requestAnimationFrame(animate);
         else resolve();
