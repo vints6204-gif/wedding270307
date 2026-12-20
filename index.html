@@ -795,6 +795,17 @@ html.returning #stage{visibility:hidden}
 .open-names .dt{margin-top:9px;font-size:11.5px;letter-spacing:.16em;color:#8f6f58}
 .open-hint{position:absolute;left:0;right:0;bottom:3%;z-index:4;text-align:center;font-size:11.5px;color:#a07a5f;letter-spacing:.22em;animation:breathe 2.8s ease-in-out infinite}
 #stage.opening .open-invite,#stage.opening .open-names,#stage.opening .open-hint{opacity:0;transition:opacity .45s ease}
+
+/* untie then open sequence */
+.open-bow{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;
+ -webkit-mask-image:radial-gradient(62% 34% at 50% 46%,#000 58%,transparent 78%);
+ mask-image:radial-gradient(62% 34% at 50% 46%,#000 58%,transparent 78%)}
+.open-bow img{width:100%;height:100%;object-fit:cover}
+#stage.opening .open-bow{animation:bowUntie 1.5s cubic-bezier(.45,0,.55,1) forwards}
+@keyframes bowUntie{0%{transform:scale(1);opacity:1;filter:blur(0)}38%{transform:scale(1.06,1.03);opacity:1}72%{transform:scale(1.16,.94) translateY(14px);opacity:.65;filter:blur(2px)}100%{transform:scale(1.28,.86) translateY(42px);opacity:0;filter:blur(6px)}}
+.open-half{transition:transform 1.9s cubic-bezier(.72,0,.22,1) 1.25s}
+.open-guide{position:absolute;left:0;right:0;bottom:6%;z-index:6;text-align:center;font-size:12.5px;letter-spacing:.26em;color:#8f6f58;animation:breathe 2.8s ease-in-out infinite}
+#stage.opening .open-guide{opacity:0;transition:opacity .4s ease}
 </style>
 <noscript><style>html.locked,html.locked body{height:auto;overflow:auto}#stage,#petals,.bgm{display:none!important}main{visibility:visible}.rv{opacity:1;transform:none;filter:none}.draw path:not(.f){stroke-dashoffset:0}.draw .f{opacity:1}</style></noscript>
 </head>
@@ -896,13 +907,9 @@ html.returning #stage{visibility:hidden}
 <div id="stage" class="paper" aria-label="청첩장 봉투" role="button" tabindex="0">
   <div class="open-half l" aria-hidden="true"><img src="opening.jpg" alt=""></div>
   <div class="open-half r" aria-hidden="true"><img src="opening.jpg" alt=""></div>
-  <p class="open-invite">초대합니다</p>
-  <div class="open-names">
-    <p class="caps">WEDDING INVITATION</p>
-    <p class="ko">표상훈 · 원미영</p>
-    <p class="dt">2027. 03. 07 SUN 11:00 · 원주 빌라드아모르</p>
-  </div>
-  <p class="open-hint">터치하면 열립니다</p>
+  
+  <div class="open-bow" aria-hidden="true"><img src="opening.jpg" alt=""></div>
+  <p class="open-guide">터치해 주세요</p>
 </div>
 
 <div id="petals" aria-hidden="true"></div>
@@ -2134,15 +2141,15 @@ html.returning #stage{visibility:hidden}
     if(!geometry)return;
     const {H,e}=geometry;
     const push=0;
-    const dissolve=smooth((elapsed-2200)/400);
+    const dissolve=smooth((elapsed-3500)/400);
     const cameraScale=1+1.6*push;
     const focusY=e.y+e.h*.23;
     const cameraY=(H*.46-focusY)*push;
     envelope.style.transform='translate3d(0,'+cameraY.toFixed(3)+'px,0) scale('+cameraScale.toFixed(6)+')';
     stage.style.opacity=(1-dissolve).toFixed(4);
-    cover.style.setProperty('--cinema-head',smooth((elapsed-1500)/470).toFixed(3));
-    cover.style.setProperty('--cinema-name',smooth((elapsed-1650)/620).toFixed(3));
-    cover.style.setProperty('--cinema-foot',smooth((elapsed-1900)/570).toFixed(3));
+    cover.style.setProperty('--cinema-head',smooth((elapsed-2800)/470).toFixed(3));
+    cover.style.setProperty('--cinema-name',smooth((elapsed-2950)/620).toFixed(3));
+    cover.style.setProperty('--cinema-foot',smooth((elapsed-3200)/570).toFixed(3));
     cover.style.setProperty('--cinema-lift',(8*(1-smooth((elapsed-2000)/650))).toFixed(2)+'px');
   }
   const PETAL_DURATION=3000;
@@ -2228,9 +2235,9 @@ html.returning #stage{visibility:hidden}
         if(!flapSettled&&t>=99999){
           flapSettled=true;
         }
-        if(!curtainOpened&&t>=180){curtainOpened=true;stage.classList.add('curtain-open');}
-        drawOpeningFrame(Math.min(t,2600));
-        if(t<2600)requestAnimationFrame(animate);
+        if(!curtainOpened&&t>=1450){curtainOpened=true;stage.classList.add('curtain-open');}
+        drawOpeningFrame(Math.min(t,3900));
+        if(t<3900)requestAnimationFrame(animate);
         else resolve();
       }
       requestAnimationFrame(animate);
