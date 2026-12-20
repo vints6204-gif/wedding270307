@@ -950,7 +950,7 @@ html.returning #stage{visibility:hidden}
 
 <!-- ═════════ ENVELOPE ═════════ -->
 <div id="stage" class="paper" aria-label="청첩장 오프닝">
-  <video class="open-video" id="openVideo" src="opening.mp4" poster="opening-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+  <video class="open-video" id="openVideo" src="opening.mp4" poster="opening-poster.jpg" muted autoplay playsinline preload="auto" aria-hidden="true"></video>
 </div>
 
 <div id="petals" aria-hidden="true"></div>
@@ -2286,7 +2286,8 @@ html.returning #stage{visibility:hidden}
     });
     finishOpening();
   }
-  window.addEventListener('load',()=>setTimeout(openEnvelope,350));
+  if(document.readyState==='complete')setTimeout(openEnvelope,350);else window.addEventListener('load',()=>setTimeout(openEnvelope,350));
+  setTimeout(openEnvelope,2500);
   stage.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openEnvelope();}});
   // Returning guest (map app, reload, back navigation): skip the envelope and
   // put them back where they were reading.
