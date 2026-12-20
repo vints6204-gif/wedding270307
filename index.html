@@ -815,10 +815,6 @@ html.returning #stage{visibility:hidden}
 @keyframes bowUntieSoft{0%{transform:scale(1);opacity:1;filter:blur(0)}42%{transform:scale(1.035,1.015);opacity:1;filter:blur(0)}74%{transform:scale(1.09,.965) translateY(10px);opacity:.55;filter:blur(1.5px)}100%{transform:scale(1.16,.92) translateY(30px);opacity:0;filter:blur(5px)}}
 #stage{transition:opacity .8s ease}
 
-/* focus sync opening */
-#main .cover .portrait img{filter:blur(14px) brightness(1.06);transform:scale(1.06);transition:filter 2.4s cubic-bezier(.4,0,.3,1) 1.5s,transform 2.6s cubic-bezier(.4,0,.3,1) 1.5s}
-body.opening-focus #main .cover .portrait img{filter:blur(0) brightness(1);transform:scale(1)}
-.open-half{transition:transform 2.2s cubic-bezier(.65,0,.18,1) 1.36s}
 </style>
 <noscript><style>html.locked,html.locked body{height:auto;overflow:auto}#stage,#petals,.bgm{display:none!important}main{visibility:visible}.rv{opacity:1;transform:none;filter:none}.draw path:not(.f){stroke-dashoffset:0}.draw .f{opacity:1}</style></noscript>
 </head>
@@ -2218,7 +2214,7 @@ body.opening-focus #main .cover .portrait img{filter:blur(0) brightness(1);trans
   }
   function stopPetals(){const layer=$('#petals');layer.replaceChildren();layer.hidden=true;}
   function finishOpening(){
-    document.body.classList.add('opening-focus');
+    
     stopPetals();
     // The cover is already at its final size in main. Unlocking does not reposition it.
     stage.style.opacity='0';
@@ -2234,7 +2230,7 @@ body.opening-focus #main .cover .portrait img{filter:blur(0) brightness(1);trans
   async function openEnvelope(){
     if(opened)return;opened=true;
     playMusic(true);
-    stage.classList.add('ready','opening','s1','continuous-opening');document.body.classList.add('opening-focus');
+    stage.classList.add('ready','opening','s1','continuous-opening');
     stage.setAttribute('aria-disabled','true');stage.tabIndex=-1;
     if(reducedMotion.matches){finishOpening();return;}
     await nextFrame();prepareCover();
@@ -2249,7 +2245,7 @@ body.opening-focus #main .cover .portrait img{filter:blur(0) brightness(1);trans
         if(!flapSettled&&t>=99999){
           flapSettled=true;
         }
-        if(!curtainOpened&&t>=1360){curtainOpened=true;stage.classList.add('curtain-open');}
+        if(!curtainOpened&&t>=1600){curtainOpened=true;stage.classList.add('curtain-open');}
         drawOpeningFrame(Math.min(t,4200));
         if(t<4200)requestAnimationFrame(animate);
         else resolve();
