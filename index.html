@@ -2011,19 +2011,33 @@ html.returning #stage{visibility:hidden}
   function createICS(){
     const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
     return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sanghun and Miyoung//Wedding Invitation//KO','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
-      'UID:sanghun-miyoung-20270307T110000@wedding-invitation.local','DTSTAMP:'+stamp,'DTSTART:20270307T020000Z',
+      'UID:sanghun-miyoung-20270307T110000@wedding-invitation.local','DTSTAMP:'+stamp,'DTSTART:20270307T020000Z','DTEND:20270307T033000Z',
       'SUMMARY:'+escapeICS('표상훈 · 원미영 결혼식'),'LOCATION:'+escapeICS(PLACE+', '+ADDRESS),'DESCRIPTION:'+escapeICS(WHEN+' (한국시간)\n'+PLACE+'\n'+ADDRESS),
       'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:'+escapeICS('내일은 상훈과 미영의 결혼식입니다.'),'END:VALARM','END:VEVENT','END:VCALENDAR'].map(foldICS).join('\r\n')+'\r\n';
   }
+  // 기기 맞춤 캘린더 저장: 안드로이드·PC는 구글 캘린더, 아이폰은 기본 캘린더(일정 파일)
   $('#icsBtn').addEventListener('click',()=>{
+    const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    if(!isIOS){
+      const params=new URLSearchParams({
+        action:'TEMPLATE',
+        text:'표상훈 · 원미영 결혼식',
+        dates:'20270307T110000/20270307T123000',
+        ctz:'Asia/Seoul',
+        details:WHEN+' (한국시간)\n'+PLACE+'\n'+ADDRESS,
+        location:PLACE+', '+ADDRESS
+      });
+      window.open('https://calendar.google.com/calendar/render?'+params.toString(),'_blank','noopener');
+      return;
+    }
     let url='',objectUrl=false;
     try{
       const data=createICS();
       if(typeof URL.createObjectURL==='function'){url=URL.createObjectURL(new Blob([data],{type:'text/calendar;charset=utf-8'}));objectUrl=true;}
       else url='data:text/calendar;charset=utf-8,'+encodeURIComponent(data);
       const a=document.createElement('a');a.href=url;a.download='표상훈-원미영-2027-03-07.ics';a.style.display='none';document.body.appendChild(a);a.click();a.remove();
-      toast('일정 파일을 열어 캘린더에 추가해 주세요.');
-    }catch(_){toast('일정 파일을 열지 못했어요. 다른 브라우저에서 시도해 주세요.');}
+      toast('캘린더에 일정을 추가해 주세요.');
+    }catch(_){toast('일정을 열지 못했어요. 다른 브라우저에서 시도해 주세요.');}
     finally{if(objectUrl)setTimeout(()=>URL.revokeObjectURL(url),60000);}
   });
 
