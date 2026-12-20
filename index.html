@@ -815,14 +815,6 @@ html.returning #stage{visibility:hidden}
 @keyframes bowUntieSoft{0%{transform:scale(1);opacity:1;filter:blur(0)}42%{transform:scale(1.035,1.015);opacity:1;filter:blur(0)}74%{transform:scale(1.09,.965) translateY(10px);opacity:.55;filter:blur(1.5px)}100%{transform:scale(1.16,.92) translateY(30px);opacity:0;filter:blur(5px)}}
 #stage{transition:opacity .8s ease}
 
-
-/* video opening */
-.open-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#f6ead9}
-#stage{background:#f6ead9}
-
-/* video opening fix */
-.open-video{object-fit:contain;background:#f6ead9}
-#stage{background:#f6ead9}
 </style>
 <noscript><style>html.locked,html.locked body{height:auto;overflow:auto}#stage,#petals,.bgm{display:none!important}main{visibility:visible}.rv{opacity:1;transform:none;filter:none}.draw path:not(.f){stroke-dashoffset:0}.draw .f{opacity:1}</style></noscript>
 </head>
@@ -922,7 +914,10 @@ html.returning #stage{visibility:hidden}
 
 <!-- ═════════ ENVELOPE ═════════ -->
 <div id="stage" class="paper" aria-label="청첩장 봉투" role="button" tabindex="0">
-  <video class="open-video" id="openVideo" src="opening.mp4" poster="opening-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+  <div class="open-half l" aria-hidden="true"><img src="opening.jpg" alt=""></div>
+  <div class="open-half r" aria-hidden="true"><img src="opening.jpg" alt=""></div>
+  
+  <div class="open-bow" aria-hidden="true"><img src="opening.jpg" alt=""></div>
   <p class="open-guide">터치해 주세요</p>
 </div>
 
@@ -2104,15 +2099,6 @@ html.returning #stage{visibility:hidden}
   function retryAutoplay(e){
     if(opened&&autoMusicPending&&musicIntent&&!audioLoading&&!bgm.contains(e.target)){
       playMusic(true);
-    const ov=document.getElementById('openVideo');
-    if(ov&&!reducedMotion.matches){
-      stage.classList.add('ready','opening');
-      document.querySelector('.open-guide')?.remove();
-      await new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res();}};ov.addEventListener('ended',fin,{once:true});ov.currentTime=0;const pr=ov.play();if(pr)pr.catch(()=>setTimeout(fin,600));setTimeout(fin,5600);});
-      stage.style.transition='opacity .8s ease';stage.style.opacity='0';
-      await new Promise(r=>setTimeout(r,800));
-      finishOpening();return;
-    }
     }
   }
   document.addEventListener('click',retryAutoplay);
