@@ -851,6 +851,10 @@ html.returning #stage{visibility:hidden}
 /* auto video opening */
 .open-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #stage{background:#f6ead9}
+
+/* smooth opening transition */
+#cover .portrait{transition:filter 1.6s ease,transform 1.6s ease}
+body.opening-blur #cover .portrait{filter:blur(10px) brightness(1.05);transform:scale(1.05)}
 </style>
 <noscript><style>html.locked,html.locked body{height:auto;overflow:auto}#stage,#petals,.bgm{display:none!important}main{visibility:visible}.rv{opacity:1;transform:none;filter:none}.draw path:not(.f){stroke-dashoffset:0}.draw .f{opacity:1}</style></noscript>
 </head>
