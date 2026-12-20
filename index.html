@@ -815,6 +815,17 @@ html.returning #stage{visibility:hidden}
 @keyframes bowUntieSoft{0%{transform:scale(1);opacity:1;filter:blur(0)}42%{transform:scale(1.035,1.015);opacity:1;filter:blur(0)}74%{transform:scale(1.09,.965) translateY(10px);opacity:.55;filter:blur(1.5px)}100%{transform:scale(1.16,.92) translateY(30px);opacity:0;filter:blur(5px)}}
 #stage{transition:opacity .8s ease}
 
+
+/* pull both ends untie */
+.open-bow{display:none}
+.pull-l,.pull-r{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.pull-l{-webkit-mask-image:radial-gradient(38% 30% at 32% 46%,#000 62%,transparent 80%);mask-image:radial-gradient(38% 30% at 32% 46%,#000 62%,transparent 80%)}
+.pull-r{-webkit-mask-image:radial-gradient(38% 30% at 68% 46%,#000 62%,transparent 80%);mask-image:radial-gradient(38% 30% at 68% 46%,#000 62%,transparent 80%)}
+.pull-l img,.pull-r img{width:100%;height:100%;object-fit:cover}
+#stage.opening .pull-l{animation:pullL 1.7s cubic-bezier(.4,0,.35,1) forwards}
+#stage.opening .pull-r{animation:pullR 1.7s cubic-bezier(.4,0,.35,1) forwards}
+@keyframes pullL{0%{transform:translateX(0) scale(1);opacity:1}45%{transform:translateX(-26px) rotate(-3deg) scale(.97,.99);opacity:1}100%{transform:translateX(-120px) translateY(26px) rotate(-10deg) scale(.82,.9);opacity:0}}
+@keyframes pullR{0%{transform:translateX(0) scale(1);opacity:1}45%{transform:translateX(26px) rotate(3deg) scale(.97,.99);opacity:1}100%{transform:translateX(120px) translateY(26px) rotate(10deg) scale(.82,.9);opacity:0}}
 </style>
 <noscript><style>html.locked,html.locked body{height:auto;overflow:auto}#stage,#petals,.bgm{display:none!important}main{visibility:visible}.rv{opacity:1;transform:none;filter:none}.draw path:not(.f){stroke-dashoffset:0}.draw .f{opacity:1}</style></noscript>
 </head>
@@ -918,6 +929,7 @@ html.returning #stage{visibility:hidden}
   <div class="open-half r" aria-hidden="true"><img src="opening.jpg" alt=""></div>
   
   <div class="open-bow" aria-hidden="true"><img src="opening.jpg" alt=""></div>
+  <div class="pull-l" aria-hidden="true"><img src="opening.jpg" alt=""></div><div class="pull-r" aria-hidden="true"><img src="opening.jpg" alt=""></div>
   <p class="open-guide">터치해 주세요</p>
 </div>
 
