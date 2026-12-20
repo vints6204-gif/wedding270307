@@ -2265,30 +2265,21 @@ body.opening-blur #cover .portrait{filter:blur(10px) brightness(1.05);transform:
   }
   async function openEnvelope(){
     if(opened)return;opened=true;
-    playMusic(true);
-    stage.classList.add('ready','opening','s1','continuous-opening');
-    stage.setAttribute('aria-disabled','true');stage.tabIndex=-1;
-    if(reducedMotion.matches){finishOpening();return;}
-    await nextFrame();prepareCover();
-    const start=performance.now();
-    let flapStarted=false,flapSettled=false,curtainOpened=false;
-    await new Promise(resolve=>{
-      function animate(now){
-        const t=Math.max(0,now-start);
-        if(!flapStarted&&t>=99999){
-          flapStarted=true;stage.classList.add('s2');petals(t);
-        }
-        if(!flapSettled&&t>=99999){
-          flapSettled=true;
-        }
-        if(!curtainOpened&&t>=1750){curtainOpened=true;stage.classList.add('curtain-open');}
-        drawOpeningFrame(Math.min(t,4200));
-        if(t<4200)requestAnimationFrame(animate);
-        else resolve();
-      }
-      requestAnimationFrame(animate);
-    });
-    finishOpening();
+    stage.classList.add('ready','opening');
+    if(reducedMotion.matches){finishOpening();playMusic(true);return;}
+    const ov=document.getElementById('openVideo');
+    if(ov){
+      await new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res();}};
+        ov.addEventListener('ended',fin,{once:true});
+        ov.addEventListener('timeupdate',()=>{if(ov.duration&&ov.currentTime>ov.duration-1.5)fin();});
+        ov.muted=true;const pr=ov.play();if(pr)pr.catch(()=>setTimeout(()=>ov.play().catch(()=>setTimeout(fin,800)),400));
+        setTimeout(fin,7500);});
+      document.body.classList.add('opening-blur');
+      stage.style.transition='opacity 1.4s ease';stage.style.opacity='0';
+      requestAnimationFrame(()=>document.body.classList.remove('opening-blur'));
+      await new Promise(r=>setTimeout(r,1400));
+    }
+    finishOpening();playMusic(true);
   }
   if(document.readyState==='complete')setTimeout(openEnvelope,350);else window.addEventListener('load',()=>setTimeout(openEnvelope,350));
   setTimeout(openEnvelope,2500);
