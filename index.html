@@ -1404,6 +1404,8 @@ html.returning #stage{visibility:hidden}
         <p>표지 사진을 새로 선택하거나 아래 사진첩에서 지정할 수 있어요.</p>
         <input type="file" id="editCoverInput" class="edit-file" accept="image/*">
         <label for="editCoverInput" class="edit-btn">표지 사진 변경</label>
+        <button type="button" id="editOgDownload" class="edit-btn">공유카드 사진 다운로드</button>
+        <p class="edit-small">표지 사진을 카카오톡 카드 비율로 잘라 og-image.jpg로 저장해요. index.html과 함께 올려 주세요.</p>
       </div>
     </div>
   </section>
@@ -2521,6 +2523,30 @@ html.returning #stage{visibility:hidden}
     }
     const guestUrl=new URL(location.href);guestUrl.searchParams.delete('edit');guestUrl.searchParams.delete('open');guestUrl.hash='';
     $('#editGuestLink').href=guestUrl.href;
+    async function downloadOgImage(){
+      if(busy)return;
+      setBusy(true);announce('공유카드 사진 만드는 중…');
+      try{
+        const image=await new Promise((resolve,reject)=>{
+          const el=new Image();el.onload=()=>resolve(el);el.onerror=()=>reject(new Error('표지 사진을 읽을 수 없어요.'));el.src=coverPhoto.src;
+        });
+        const W=1200,H=630,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+        const ctx=canvas.getContext('2d');if(!ctx)throw new Error('이 브라우저에서 사진을 처리할 수 없어요.');
+        const scale=Math.max(W/image.naturalWidth,H/image.naturalHeight);
+        const dw=image.naturalWidth*scale,dh=image.naturalHeight*scale;
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+        ctx.drawImage(image,(W-dw)/2,(H-dh)/2,dw,dh);
+        const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.9));
+        if(!blob)throw new Error('공유카드 사진을 저장할 수 없어요.');
+        const url=URL.createObjectURL(blob);
+        const a=document.createElement('a');a.href=url;a.download='og-image.jpg';a.style.display='none';
+        document.body.appendChild(a);a.click();a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),60000);
+        announce('og-image.jpg를 다운로드했어요. index.html과 함께 올려 주세요.');
+      }catch(error){announce(error.message||'공유카드 사진을 만들 수 없어요.',true);}
+      finally{setBusy(false);render();}
+    }
+    $('#editOgDownload').addEventListener('click',downloadOgImage);
     galleryInput.addEventListener('change',handleGalleryFiles);coverInput.addEventListener('change',handleCoverFile);download.addEventListener('click',save);optimize.addEventListener('click',optimizePhotos);
     window.addEventListener('beforeunload',event=>{if(changed){event.preventDefault();event.returnValue='';}});
     editor.hidden=false;render();announce('사진을 추가하거나 편집해 주세요.');
