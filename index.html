@@ -426,6 +426,18 @@ dialog.sample-dialog::backdrop{background:rgba(74,54,48,.45)}
 .sheet-close{position:absolute;top:12px;right:15px;display:grid;place-items:center;width:38px;height:38px;background:none;border:0;font-size:24px;color:var(--ink-2);cursor:pointer}
 .response-summary{white-space:pre-line;text-align:left;margin:19px 0 12px;padding:16px 12px;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);font-size:13px;line-height:1.9;color:var(--ink-body)}
 #rsvpDone .btn{margin-top:9px}
+.gb-form{max-width:322px;margin:30px auto 0;text-align:left}
+.gb-form .inp{margin-top:10px;background:rgba(253,251,249,.75)}
+.gb-form textarea.inp{min-height:84px;resize:vertical;line-height:1.7}
+.gb-form .btn{width:100%}
+.gb-list{max-width:322px;margin:34px auto 0;text-align:left}
+.gb-item{border-top:1px solid var(--line);padding:16px 2px}
+.gb-item:last-child{border-bottom:1px solid var(--line)}
+.gb-msg{font-size:13.5px;line-height:1.9;color:var(--ink-body);word-break:keep-all;white-space:pre-wrap}
+.gb-meta{margin-top:8px;font-size:11.5px;letter-spacing:.08em;color:var(--ink-3);opacity:.75}
+.gb-empty{font-size:13px;line-height:2;color:var(--ink-body);text-align:center;padding:8px 0}
+.gb-more{width:100%;margin-top:16px}
+
 #rsvpDone[hidden],#rsvpForm[hidden],#shareRsvp[hidden],#copyRsvp[hidden]{display:none!important}
 #countGroup[aria-disabled="true"],#mealGroup[aria-disabled="true"]{opacity:.5}
 .seg button:disabled{cursor:default}
@@ -1278,6 +1290,24 @@ html.returning #stage{visibility:hidden}
     </div>
   </section>
 
+
+  <!-- GUESTBOOK -->
+  <section class="sec guestbook reveal">
+    <div class="folio"><i>p. 09</i></div>
+    <div class="sec-body">
+      <div class="sec-head rv"><span class="no foil">VIII.</span><span class="en">Guestbook</span><span class="rule"></span></div>
+      <h2 class="ko-title rv">축하 메시지</h2>
+      <p class="lead rv">두 사람의 새로운 시작을<br>따뜻한 한마디로 축하해 주세요.</p>
+      <form class="gb-form rv" id="gbForm">
+        <input class="inp" id="gbName" type="text" maxlength="20" placeholder="이름" autocomplete="name">
+        <textarea class="inp" id="gbMsg" maxlength="300" placeholder="축하 메시지를 남겨 주세요"></textarea>
+        <button class="btn solid wide" id="gbSend" type="submit">메시지 남기기</button>
+      </form>
+      <div class="gb-list rv" id="gbList"><p class="gb-empty">메시지를 불러오고 있어요.</p></div>
+      <button class="btn gb-more" id="gbMore" type="button" hidden>더 보기</button>
+    </div>
+  </section>
+
   <!-- FOOTER -->
   <footer class="foot reveal">
     <svg class="sprig ill draw rv" viewBox="0 0 120 70" aria-hidden="true">
@@ -1914,6 +1944,62 @@ html.returning #stage{visibility:hidden}
     if(navigator.share){try{await navigator.share({title:'결혼식 참석 여부',text:rsvpMessage});return;}catch(e){if(e.name==='AbortError')return;}}
     toast(await copyText(rsvpMessage)?'참석 내용을 복사했어요. 카카오톡 등에서 보내 주세요.':'참석 내용을 직접 복사해 주세요.');
   });
+
+
+  // ── 방명록 (구글 폼 제출 + 스프레드시트 목록) ──────────────────
+  const GB_FORM_ACTION='https://docs.google.com/forms/d/e/1FAIpQLSerqYvmTcF9MF2RtSbG70_m352KQo2Ayos8hBxDpHBwkLsRlQ/formResponse';
+  const GB_ENTRY={name:'entry.570650559',msg:'entry.1315893946'};
+  const GB_SHEET='https://docs.google.com/spreadsheets/d/1nhg2uf_-JKE6nWSIWRYJYExwVJq4QZHcJkRaKbDP9GE/gviz/tq?tqx=out:json&gid=1611727787';
+  let gbItems=[],gbShown=5;
+  function gbRender(){
+    const list=$('#gbList');
+    if(!gbItems.length){list.innerHTML='<p class="gb-empty">아직 남겨진 메시지가 없어요.<br>첫 축하 메시지를 남겨 주세요.</p>';$('#gbMore').hidden=true;return;}
+    list.innerHTML='';
+    gbItems.slice(0,gbShown).forEach(it=>{
+      const d=document.createElement('div');d.className='gb-item';
+      const m=document.createElement('p');m.className='gb-msg';m.textContent=it.msg;
+      const meta=document.createElement('p');meta.className='gb-meta';meta.textContent=it.name+(it.date?' · '+it.date:'');
+      d.append(m,meta);list.appendChild(d);
+    });
+    $('#gbMore').hidden=gbShown>=gbItems.length;
+  }
+  async function gbLoad(){
+    try{
+      const res=await fetch(GB_SHEET+'&t='+Date.now());
+      const text=await res.text();
+      const json=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
+      const rows=(json.table.rows||[]).slice(1);
+      gbItems=rows.map(r=>{
+        const c=r.c||[];
+        const ts=c[0]?(c[0].f||c[0].v||''):'';
+        const dm=String(ts).match(/(\d{4})[.\/-]\s*(\d{1,2})[.\/-]\s*(\d{1,2})/);
+        return {name:String(c[1]&&c[1].v||'').trim(),msg:String(c[2]&&c[2].v||'').trim(),date:dm?dm[1]+'. '+dm[2]+'. '+dm[3]+'.':''};
+      }).filter(it=>it.name&&it.msg).reverse();
+    }catch(_){gbItems=[];}
+    gbRender();
+  }
+  $('#gbMore').addEventListener('click',()=>{gbShown+=5;gbRender();});
+  $('#gbForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const name=$('#gbName').value.trim(),msg=$('#gbMsg').value.trim();
+    if(!name){toast('이름을 입력해 주세요.');$('#gbName').focus();return;}
+    if(!msg){toast('축하 메시지를 입력해 주세요.');$('#gbMsg').focus();return;}
+    const btn=$('#gbSend'),label=btn.textContent;
+    btn.disabled=true;btn.textContent='남기는 중…';
+    try{
+      const body=new URLSearchParams();
+      body.append(GB_ENTRY.name,name);body.append(GB_ENTRY.msg,msg);
+      await fetch(GB_FORM_ACTION,{method:'POST',mode:'no-cors',body});
+      const now=new Date();
+      gbItems.unshift({name,msg,date:now.getFullYear()+'. '+(now.getMonth()+1)+'. '+now.getDate()+'.'});
+      gbRender();
+      $('#gbName').value='';$('#gbMsg').value='';
+      toast('축하 메시지가 남겨졌어요. 감사합니다.');
+      setTimeout(gbLoad,4000);
+    }catch(_){toast('메시지를 남기지 못했어요. 잠시 후 다시 시도해 주세요.');}
+    btn.disabled=false;btn.textContent=label;
+  });
+  gbLoad();
 
   // Local calendar file, with the sample's one-day reminder.
   function escapeICS(v){return String(v).replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');}
