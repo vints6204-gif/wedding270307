@@ -1858,13 +1858,13 @@ html.returning #stage{visibility:hidden}
   // ★★★ 아래 자리표시자 6곳을 구글 폼 정보로 바꿔 주세요. ★★★
   //     자세한 방법은 함께 드린 'RSVP-구글폼-설정안내.txt'를 참고하세요.
   //     자리표시자 상태에서는 기존 복사·공유 방식이 그대로 동작합니다.
-  const GOOGLE_FORM_ACTION='YOUR_GOOGLE_FORM_RESPONSE_URL'; // 예: https://docs.google.com/forms/d/e/1FAIpQL.../formResponse
+  const GOOGLE_FORM_ACTION='https://docs.google.com/forms/d/e/1FAIpQLSd9b9CKLL5HnnFjGzDYf-metebVp2pCOTl3AO1n9UPmHjSC8Q/formResponse'; // 예: https://docs.google.com/forms/d/e/1FAIpQL.../formResponse
   const GOOGLE_FORM_ENTRY={
-    side:'entry.YOUR_SIDE_ID',           // 구분 (신랑측/신부측)
-    attendance:'entry.YOUR_ATTENDANCE_ID', // 참석 여부 (참석/불참)
-    name:'entry.YOUR_NAME_ID',           // 성함
-    count:'entry.YOUR_COUNT_ID',         // 참석 인원
-    meal:'entry.YOUR_MEAL_ID'            // 식사 여부
+    side:'entry.1415809964',           // 구분 (신랑측/신부측)
+    attendance:'entry.2078184726', // 참석 여부 (참석/불참)
+    name:'entry.368900748',           // 성함
+    count:'entry.1091028467',         // 참석 인원
+    meal:'entry.310655832'            // 식사 여부
   };
   const rsvpConfigured=GOOGLE_FORM_ACTION.indexOf('YOUR_')===-1&&Object.values(GOOGLE_FORM_ENTRY).every(v=>/^entry\.\d+$/.test(v));
   if(rsvpConfigured)$('.sample-warning').textContent='작성 후 전달하기를 누르면 참석 의사가 신랑·신부에게 바로 전달돼요.';
