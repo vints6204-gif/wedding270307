@@ -2277,7 +2277,7 @@ audio.src='music.mp3';audio.loop=true;
     if(ov){
       await new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res();}};
         ov.addEventListener('ended',fin,{once:true});
-        ov.addEventListener('timeupdate',()=>{if(ov.duration&&ov.currentTime>ov.duration-0.3)fin();});
+        ov.addEventListener('timeupdate',()=>{if(ov.duration&&ov.currentTime>ov.duration-1.2)fin();});
         ov.muted=true;const pr=ov.play();if(pr)pr.catch(()=>setTimeout(()=>ov.play().catch(()=>setTimeout(fin,800)),400));
         setTimeout(fin,7500);});
       main.classList.add('show');const il=null;
@@ -2286,9 +2286,9 @@ audio.src='music.mp3';audio.loop=true;
         for(let i=0;i<spans.length;i++){await new Promise(r=>setTimeout(r,420));spans[i].classList.add('on');}
         await new Promise(r=>setTimeout(r,1600));}
       cover.classList.add('actual-cover-ready','in');main.classList.add('show');document.body.classList.add('opening-blur');
-      stage.style.transition='opacity 1.8s ease';stage.style.opacity='0';
+      stage.style.transition='opacity 1.6s ease';stage.style.opacity='0';
       requestAnimationFrame(()=>document.body.classList.remove('opening-blur'));
-      await new Promise(r=>setTimeout(r,1800));
+      await new Promise(r=>setTimeout(r,1600));
     }
     finishOpening();playMusic(true);
   }
