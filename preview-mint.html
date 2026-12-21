@@ -880,7 +880,18 @@ html,body{background:#DCE8DE!important}
 </style>
 <style>.dbadge{border-color:rgba(62,95,78,.55)!important;color:#3E5F4E!important}
 .bgm{border-color:rgba(62,95,78,.55)!important}
-</style></head>
+</style>
+<style id="moodboard-preview">
+#gallery .gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;max-width:340px!important;margin:0 auto!important}
+#gallery .gallery-tile{padding:0!important;border:0!important;box-shadow:none!important;background:none!important;overflow:hidden;border-radius:4px}
+#gallery .gallery-tile img{width:100%!important;height:100%!important;aspect-ratio:1/1!important;object-fit:cover!important}
+#gallery .gallery-tile:nth-child(1){grid-column:span 2;grid-row:span 2}
+#gallery .gallery-tile:nth-child(1) img{aspect-ratio:1/1!important}
+#gallery .gallery-tile:nth-child(6){grid-column:span 2}
+#gallery .gallery-tile:nth-child(6) img{aspect-ratio:2/1!important}
+#gallery .gallery-zoom{display:none!important}
+</style>
+</head>
 <body>
 
 <!-- shared drawing defs -->
