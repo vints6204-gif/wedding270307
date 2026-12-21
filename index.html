@@ -865,6 +865,68 @@ body.opening-blur #cover .portrait{filter:blur(10px) brightness(1.05);transform:
 .open-video{transition:opacity 1.6s ease}
 </style>
 <noscript><style>html.locked,html.locked body{height:auto;overflow:auto}#stage,#petals,.bgm{display:none!important}main{visibility:visible}.rv{opacity:1;transform:none;filter:none}.draw path:not(.f){stroke-dashoffset:0}.draw .f{opacity:1}</style></noscript>
+
+<style id="mint-preview">
+:root{--paper:#FBF8F1;--card:#FFFDF8;--ink:#4A342C;--ink-2:#7A5A4E;--ink-3:#A07A6A;--ink-body:#5F4438;--line:rgba(201,111,82,.20);--line-strong:rgba(201,111,82,.42);--gold:#E08A6B;--gold-ink:#C96F52;--foil:linear-gradient(105deg,#C96F52,#EFA98C 30%,#F6CDB8 48%,#E08A6B 65%,#C96F52)}
+html,body{background:#FBE9DD!important}
+.paper{background-color:var(--paper)!important}
+#stage{background:#F7F3EA!important}
+.btn{border-color:rgba(201,111,82,.45)!important}
+.btn.solid{background:#C96F52!important;border-color:#C96F52!important;color:#FFFDF8!important}
+.cal-grid .wed svg{stroke:#C96F52!important}
+.cal-week span:first-child,.cal-grid .sun{color:#E08A6B!important}
+.divider path,.divider use{stroke:#E08A6B!important}
+.ill path,.ill use{stroke:#E08A6B}
+</style>
+<style>.dbadge{border-color:rgba(201,111,82,.55)!important;color:#C96F52!important}
+.bgm{border-color:rgba(201,111,82,.55)!important}
+</style>
+<style id="moodboard-preview">
+#gallery .gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;max-width:340px!important;margin:0 auto!important}
+#gallery .gallery-tile{padding:0!important;border:0!important;box-shadow:none!important;background:none!important;overflow:hidden;border-radius:4px}
+#gallery .gallery-tile img{width:100%!important;height:100%!important;aspect-ratio:1/1!important;object-fit:cover!important}
+#gallery .gallery-tile:nth-child(1){grid-column:span 2;grid-row:span 2}
+#gallery .gallery-tile:nth-child(1) img{aspect-ratio:1/1!important}
+#gallery .gallery-tile:nth-child(6){grid-column:span 2}
+#gallery .gallery-tile:nth-child(6) img{aspect-ratio:2/1!important}
+#gallery .gallery-zoom{display:none!important}
+</style>
+
+<style id="moodboard-fix">
+#gallery .gallery-grid.cinema-gallery.film-ready{display:grid!important;position:static!important;aspect-ratio:auto!important;overflow:visible!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;max-width:340px!important;margin:0 auto!important;background:none!important}
+#gallery .cinema-gallery.film-ready .gallery-tile{position:static!important;opacity:1!important;pointer-events:auto!important;width:auto!important;height:auto!important}
+#gallery .film-controls{display:none!important}
+</style>
+<style id="english-reduce">.sec-head .en{display:none!important}.sec-head{gap:6px!important}</style>
+<style id="account-popup">
+.acc-panel{display:none!important}
+#accModal{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:rgba(47,58,52,.45);backdrop-filter:blur(4px)}
+#accModal.on{display:grid}
+#accModal .box{background:#FFFDF8;width:min(88vw,340px);border-radius:18px;padding:22px 20px 14px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+#accModal h3{font-weight:500;letter-spacing:.14em;text-align:center;margin-bottom:8px;color:#4A342C}
+#accModal .close{display:block;margin:12px auto 2px;background:none;border:0;color:#A07A6A;font-size:13px;letter-spacing:.1em;cursor:pointer}
+</style>
+<script id="account-popup-js">
+document.addEventListener('DOMContentLoaded',function(){
+ var m=document.createElement('div');m.id='accModal';m.innerHTML='<div class="box"><h3></h3><div class="body"></div><button class="close" type="button">닫기</button></div>';document.body.appendChild(m);
+ document.querySelectorAll('.acc-btn').forEach(function(b){b.addEventListener('click',function(e){e.stopImmediatePropagation();e.preventDefault();
+  var panel=document.getElementById(b.getAttribute('aria-controls'));
+  m.querySelector('h3').textContent=b.querySelector('span').childNodes[0].textContent;
+  m.querySelector('.body').innerHTML=panel.querySelector('.acc-inner').innerHTML;
+  m.classList.add('on');},true);});
+ m.addEventListener('click',function(e){if(e.target===m||e.target.classList.contains('close'))m.classList.remove('on');});
+ m.addEventListener('click',function(e){var c=e.target.closest('[data-copy]');if(c){navigator.clipboard&&navigator.clipboard.writeText(c.getAttribute('data-copy'));c.textContent='복사됨';setTimeout(function(){c.textContent='복사';},1500);}});
+});
+</script>
+
+<style id="gift-design">
+.gift .accs{border-top:0!important;max-width:320px!important}
+.gift .acc{border:0!important;margin-bottom:12px}
+.gift .acc-btn{border:1px solid rgba(201,111,82,.45)!important;border-radius:999px!important;padding:16px 22px!important;justify-content:center!important;gap:8px;background:#FFFDF8!important;letter-spacing:.18em!important}
+.gift .acc-btn small{display:none!important}
+.gift .acc-btn svg{display:none!important}
+.gift .lead{line-height:2!important}
+</style>
 </head>
 <body>
 
@@ -962,7 +1024,7 @@ body.opening-blur #cover .portrait{filter:blur(10px) brightness(1.05);transform:
 
 <!-- ═════════ ENVELOPE ═════════ -->
 <div id="stage" class="paper" aria-label="청첩장 오프닝">
-  <video class="open-video" id="openVideo" src="opening.mp4?v=1797827676" poster="opening-poster.jpg?v=1797813439" muted autoplay playsinline preload="auto" aria-hidden="true"></video><div id="inviteLayer"><div class="invite-text"><span>초</span><span>대</span><span>합</span><span>니</span><span>다</span></div></div>
+  <video class="open-video" id="openVideo" src="opening.mp4?v=1797827773" poster="opening-poster.jpg?v=1797813439" muted autoplay playsinline preload="auto" aria-hidden="true"></video><div id="inviteLayer"><div class="invite-text"><span>초</span><span>대</span><span>합</span><span>니</span><span>다</span></div></div>
 </div>
 
 <div id="petals" aria-hidden="true"></div>
