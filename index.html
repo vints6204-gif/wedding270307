@@ -2269,7 +2269,7 @@ audio.src='music.mp3';audio.loop=true;
     if(ov){
       await new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res();}};
         ov.addEventListener('ended',fin,{once:true});
-        ov.addEventListener('timeupdate',()=>{if(ov.duration&&ov.currentTime>ov.duration-0.8)fin();});
+        ov.addEventListener('timeupdate',()=>{if(ov.duration&&ov.currentTime>ov.duration-0.3)fin();});
         ov.muted=true;const pr=ov.play();if(pr)pr.catch(()=>setTimeout(()=>ov.play().catch(()=>setTimeout(fin,800)),400));
         setTimeout(fin,7500);});
       main.classList.add('show');document.body.classList.add('opening-blur');
