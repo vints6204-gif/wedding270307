@@ -857,7 +857,7 @@ html.returning #stage{visibility:hidden}
 body.opening-blur #cover .portrait{filter:blur(10px) brightness(1.05);transform:scale(1.05)}
 
 /* invite sequence: ribbon video -> invite letters -> main photo, no page between */
-#inviteLayer{position:absolute;inset:0;z-index:8;background:transparent;opacity:0;pointer-events:none;transition:opacity 1.6s ease;display:grid;place-items:center}
+#inviteLayer{position:absolute;inset:0;z-index:8;background:#f3e8d7 url('hanji.jpg') center/cover;opacity:0;pointer-events:none;transition:opacity 1.6s ease;display:grid;place-items:center}
 #inviteLayer.on{opacity:1}
 #inviteLayer .invite-text{writing-mode:vertical-rl;font-family:serif;font-size:22px;letter-spacing:.55em;color:#7a5c48}
 #inviteLayer .invite-text span{opacity:0;filter:blur(4px);transition:opacity .7s ease,filter .7s ease}
@@ -962,7 +962,7 @@ body.opening-blur #cover .portrait{filter:blur(10px) brightness(1.05);transform:
 
 <!-- ═════════ ENVELOPE ═════════ -->
 <div id="stage" class="paper" aria-label="청첩장 오프닝">
-  <video class="open-video" id="openVideo" src="opening.mp4?v=1797815212" poster="opening-poster.jpg?v=1797813439" muted autoplay playsinline preload="auto" aria-hidden="true"></video><div id="inviteLayer"><div class="invite-text"><span>초</span><span>대</span><span>합</span><span>니</span><span>다</span></div></div>
+  <video class="open-video" id="openVideo" src="opening.mp4?v=1797815699" poster="opening-poster.jpg?v=1797813439" muted autoplay playsinline preload="auto" aria-hidden="true"></video><div id="inviteLayer"><div class="invite-text"><span>초</span><span>대</span><span>합</span><span>니</span><span>다</span></div></div>
 </div>
 
 <div id="petals" aria-hidden="true"></div>
@@ -2277,7 +2277,7 @@ audio.src='music.mp3';audio.loop=true;
     if(ov){
       await new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res();}};
         ov.addEventListener('ended',fin,{once:true});
-        ov.addEventListener('timeupdate',()=>{if(ov.currentTime>4.8)fin();});
+        ov.addEventListener('timeupdate',()=>{if(ov.currentTime>5.85)fin();});
         ov.muted=true;const pr=ov.play();if(pr)pr.catch(()=>setTimeout(()=>ov.play().catch(()=>setTimeout(fin,800)),400));
         setTimeout(fin,7500);});
       const il=document.getElementById('inviteLayer');
