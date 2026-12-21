@@ -897,7 +897,28 @@ html,body{background:#DCE8DE!important}
 #gallery .cinema-gallery.film-ready .gallery-tile{position:static!important;opacity:1!important;pointer-events:auto!important;width:auto!important;height:auto!important}
 #gallery .film-controls{display:none!important}
 </style>
-<style id="english-reduce">.sec-head .en{display:none!important}.sec-head{gap:6px!important}</style></head>
+<style id="english-reduce">.sec-head .en{display:none!important}.sec-head{gap:6px!important}</style>
+<style id="account-popup">
+.acc-panel{display:none!important}
+#accModal{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:rgba(47,58,52,.45);backdrop-filter:blur(4px)}
+#accModal.on{display:grid}
+#accModal .box{background:#FFFDF8;width:min(88vw,340px);border-radius:18px;padding:22px 20px 14px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+#accModal h3{font-weight:500;letter-spacing:.14em;text-align:center;margin-bottom:8px;color:#2F3A34}
+#accModal .close{display:block;margin:12px auto 2px;background:none;border:0;color:#7C8A80;font-size:13px;letter-spacing:.1em;cursor:pointer}
+</style>
+<script id="account-popup-js">
+document.addEventListener('DOMContentLoaded',function(){
+ var m=document.createElement('div');m.id='accModal';m.innerHTML='<div class="box"><h3></h3><div class="body"></div><button class="close" type="button">닫기</button></div>';document.body.appendChild(m);
+ document.querySelectorAll('.acc-btn').forEach(function(b){b.addEventListener('click',function(e){e.stopImmediatePropagation();e.preventDefault();
+  var panel=document.getElementById(b.getAttribute('aria-controls'));
+  m.querySelector('h3').textContent=b.querySelector('span').childNodes[0].textContent;
+  m.querySelector('.body').innerHTML=panel.querySelector('.acc-inner').innerHTML;
+  m.classList.add('on');},true);});
+ m.addEventListener('click',function(e){if(e.target===m||e.target.classList.contains('close'))m.classList.remove('on');});
+ m.addEventListener('click',function(e){var c=e.target.closest('[data-copy]');if(c){navigator.clipboard&&navigator.clipboard.writeText(c.getAttribute('data-copy'));c.textContent='복사됨';setTimeout(function(){c.textContent='복사';},1500);}});
+});
+</script>
+</head>
 <body>
 
 <!-- shared drawing defs -->
