@@ -2285,7 +2285,7 @@ audio.src='music.mp3';audio.loop=true;
         const spans=il.querySelectorAll('span');
         for(let i=0;i<spans.length;i++){await new Promise(r=>setTimeout(r,420));spans[i].classList.add('on');}
         await new Promise(r=>setTimeout(r,1600));}
-      main.classList.add('show');document.body.classList.add('opening-blur');
+      cover.classList.add('actual-cover-ready','in');main.classList.add('show');document.body.classList.add('opening-blur');
       stage.style.transition='opacity 1.8s ease';stage.style.opacity='0';
       requestAnimationFrame(()=>document.body.classList.remove('opening-blur'));
       await new Promise(r=>setTimeout(r,1800));
