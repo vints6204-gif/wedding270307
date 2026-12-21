@@ -918,6 +918,15 @@ document.addEventListener('DOMContentLoaded',function(){
  m.addEventListener('click',function(e){var c=e.target.closest('[data-copy]');if(c){navigator.clipboard&&navigator.clipboard.writeText(c.getAttribute('data-copy'));c.textContent='복사됨';setTimeout(function(){c.textContent='복사';},1500);}});
 });
 </script>
+
+<style id="gift-design">
+.gift .accs{border-top:0!important;max-width:320px!important}
+.gift .acc{border:0!important;margin-bottom:12px}
+.gift .acc-btn{border:1px solid rgba(62,95,78,.45)!important;border-radius:999px!important;padding:16px 22px!important;justify-content:center!important;gap:8px;background:#FFFDF8!important;letter-spacing:.18em!important}
+.gift .acc-btn small{display:none!important}
+.gift .acc-btn svg{display:none!important}
+.gift .lead{line-height:2!important}
+</style>
 </head>
 <body>
 
