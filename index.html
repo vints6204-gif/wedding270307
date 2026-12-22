@@ -2340,7 +2340,7 @@ audio.src='music.mp3';audio.loop=true;
       await new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res();}};
         ov.addEventListener('ended',fin,{once:true});
         ov.addEventListener('timeupdate',()=>{if(ov.duration&&ov.currentTime>ov.duration-1.2)fin();});
-        ov.muted=true;const pr=ov.play();if(pr)pr.catch(()=>setTimeout(()=>ov.play().catch(()=>setTimeout(fin,800)),400));
+        ov.muted=true;ov.playbackRate=1.23;const pr=ov.play();if(pr)pr.catch(()=>setTimeout(()=>ov.play().catch(()=>setTimeout(fin,800)),400));
         setTimeout(fin,7500);});
       main.classList.add('show');const il=null;
       if(il){il.classList.add('on');ov.style.opacity='0';
