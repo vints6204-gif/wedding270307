@@ -1456,7 +1456,7 @@ document.addEventListener('DOMContentLoaded',function(){
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<audio id="originalBgm" preload="none" loop=""></audio>
+<audio id="originalBgm" preload="auto" src="music.mp3" loop=""></audio>
 
 <div id="photoEditor" class="photo-editor" hidden="">
   <header class="edit-top">
@@ -2205,7 +2205,7 @@ audio.src='music.mp3';audio.loop=true;
       playMusic(true);
     }
   }
-  document.addEventListener('click',retryAutoplay);
+  document.addEventListener('click',retryAutoplay);document.addEventListener('touchstart',retryAutoplay,{passive:true});document.addEventListener('pointerdown',retryAutoplay);window.addEventListener('scroll',retryAutoplay,{passive:true});
   document.addEventListener('keydown',retryAutoplay);
   // After returning from another app the audio may have been paused by the OS;
   // resync the button with the real playback state. Autoplay rules mean the
@@ -2339,7 +2339,7 @@ audio.src='music.mp3';audio.loop=true;
     if(ov){
       await new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res();}};
         ov.addEventListener('ended',fin,{once:true});
-        ov.addEventListener('timeupdate',()=>{if(ov.duration&&ov.currentTime>ov.duration-1.2)fin();});
+        ov.addEventListener('timeupdate',()=>{ov.playbackRate=ov.currentTime>4.3?1.8:1.23;if(ov.duration&&ov.currentTime>ov.duration-1.2)fin();});
         ov.muted=true;ov.playbackRate=1.23;const pr=ov.play();if(pr)pr.catch(()=>setTimeout(()=>ov.play().catch(()=>setTimeout(fin,800)),400));
         setTimeout(fin,7500);});
       main.classList.add('show');const il=null;
